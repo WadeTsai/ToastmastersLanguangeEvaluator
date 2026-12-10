@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="ToastmastersLanguageEvaluator.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Settings">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid RowSpacing="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Padding="24,16,24,16">
+            <StackPanel Spacing="12" MaxWidth="900" HorizontalAlignment="Stretch">
+
+                <!-- LLM providers -->
+                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="LLM provider" />
+                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="The selected provider is used for the Language Evaluation (you can also switch it next to the Language Evaluation button). Each provider keeps its own endpoint, model and API key; keys are encrypted with Windows DPAPI for your Windows account only." />
+                <ComboBox x:Name="ProviderCombo" Header="Provider" MinWidth="240" DisplayMemberPath="DisplayName"
+                          SelectionChanged="ProviderCombo_SelectionChanged" />
+                <Grid ColumnSpacing="12" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Endpoint" VerticalAlignment="Center" />
+                    <TextBox x:Name="EndpointBox" Grid.Column="1" />
+
+                    <TextBlock Grid.Row="1" Text="Model" VerticalAlignment="Center" />
+                    <TextBox x:Name="ModelBox" Grid.Row="1" Grid.Column="1" />
+
+                    <TextBlock Grid.Row="2" Text="Fallback models" VerticalAlignment="Center" />
+                    <TextBox x:Name="FallbackBox" Grid.Row="2" Grid.Column="1"
+                             PlaceholderText="Comma-separated, tried in order when the model above is overloaded" />
+
+                    <TextBlock Grid.Row="3" Text="API key" VerticalAlignment="Center" />
+                    <PasswordBox x:Name="ApiKeyBox" Grid.Row="3" Grid.Column="1" PasswordRevealMode="Peek" />
+
+                    <TextBlock x:Name="ProviderHelp" Grid.Row="4" Grid.Column="1" TextWrapping="Wrap"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                    <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="TestButton" Content="Test connection" Click="Test_Click" />
+                        <Button Content="Reset endpoint/model" Click="ResetProvider_Click" />
+                        <ProgressRing x:Name="TestProgress" Width="20" Height="20" IsActive="False" />
+                        <TextBlock x:Name="TestResult" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Prompts -->
+                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Prompt" Margin="0,16,0,0" />
+                <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="{}{{TRANSCRIPTS}} is replaced by all speakers' transcripts and {{DATE}} by today's date. Keep the ===SCRIPT===, ===FEEDBACK N=== (one per speaker, N = speaker number) and ===SLIDES=== marker lines so the app can split the 5-minute script, each speaker's feedback file and the slide content (JSON). If the FEEDBACK or SLIDES part is missing, the app adds its instructions automatically." />
+                <TextBox x:Name="SystemPromptBox" Header="System prompt" AcceptsReturn="True" TextWrapping="Wrap"
+                         Height="200" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                <TextBox x:Name="UserPromptBox" Header="User prompt template" AcceptsReturn="True" TextWrapping="Wrap"
+                         Height="260" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                <Button Content="Reset prompts to default" Click="ResetPrompts_Click" />
+
+                <!-- STT -->
+                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Speech to text (Whisper)" Margin="0,16,0,0" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <ComboBox x:Name="WhisperModelCombo" Header="Model" MinWidth="180" />
+                    <ComboBox x:Name="QuantCombo" Header="Quantization" MinWidth="160" />
+                    <TextBox x:Name="LanguageBox" Header="Language" Width="100" />
+                    <ToggleSwitch x:Name="GpuToggle" Header="Use NVIDIA GPU (CUDA)" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="LargeV3Turbo + Q5_0 (~550 MB) is accurate and fits a 4 GB GPU. Use Small/Base if transcription lags behind. Models are downloaded once to %LOCALAPPDATA%\ToastmastersLanguageEvaluator\models." />
+                <TextBox x:Name="WhisperPromptBox" Header="Whisper initial prompt (keeps filler words and the speaker's own grammar)"
+                         TextWrapping="Wrap" AcceptsReturn="False" />
+
+                <!-- Audio -->
+                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Audio and files" Margin="0,16,0,0" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <ComboBox x:Name="MicCombo" Header="Microphone" MinWidth="320" DisplayMemberPath="Name" />
+                    <ComboBox x:Name="BitrateCombo" Header="MP3 bitrate (16 kHz mono)" MinWidth="160" />
+                </StackPanel>
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="OutputFolderBox" Header="Output folder (a sub-folder per day is created)" />
+                    <Button Grid.Column="1" Content="Browse…" VerticalAlignment="Bottom" Click="Browse_Click" />
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="1" Padding="24,12" Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Button Content="Save" Style="{StaticResource AccentButtonStyle}" MinWidth="100" Click="Save_Click" />
+                <Button Content="Cancel" MinWidth="100" Click="Cancel_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>
